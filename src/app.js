@@ -26,12 +26,14 @@
 
 //......................................................................................................
 
-const express = require("express");
+// const express = require("express");
 
-const app = express(); // express app created
+// const app = express(); // express app created
 
 
 // app.use() takes all request calls either it be GET, POST, DELETE if URL matches. creates confusion and follows top-bottom order.
+
+// Accepted request URLS - /user , /user/hello
 
 // app.use("/user", (req, res) => {
 //   res.send("HAHAHAHA");
@@ -40,18 +42,54 @@ const app = express(); // express app created
 
 // app.get() , app.post(), app.delete() recieves the same type of call mentioned either GET / POST / DELETE. No confusion here.
 
-app.get("/user", (req, res) => {
-  res.send({ firstName: "Manish", lastName: "Jeena" });
-});
+// app.get("/user", (req, res) => {
+//   res.send({ firstName: "Manish", lastName: "Jeena" });
+// });
 
-app.post("/user", (req, res) => {
-  res.send("User data saved successfully...");
-});
+// app.post("/user", (req, res) => {
+//   res.send("User data saved successfully...");
+// });
 
-app.delete("/user", (req, res) => {
-  res.end("User data deleted successfully...");
-});
+// app.delete("/user", (req, res) => {
+//   res.end("User data deleted successfully...");
+// });
 
-app.listen(3000, () => {
-  console.log("server is successfully listening on port number 3000");
-});
+// app.listen(3000, () => {
+//   console.log("server is successfully listening on port number 3000");
+// });
+
+
+//................................................................................................
+
+// Advanced Routes techniques ---
+
+// const express = require("express");
+
+// const app = express(); // express app created
+
+// // Reading the query params ---
+
+// // req.query used to get a whole query sent from request URL - /user?userId=138867 
+
+// app.get("/user" , (req, res) => {
+//         console.log('user query params' , req.query);
+//         res.send({firstName: 'Sagar', lastName: 'Jeena'});
+// })
+
+
+
+// // Way of creating dynamic URL / Reading the Dynanic routes --- : means dynamic route.
+
+// // req.params used to get the params with the query name defined here i.e - userId 
+
+
+// app.get("/user/:userID" , (req, res) => {
+//         console.log('user params', req.params);
+//         res.send({firstName: 'Shanti', lastName: 'Bisht'});
+// })
+
+// app.listen(3000, () => {
+//   console.log("server is successfully listening on port number 3000");
+// });
+
+//........................................................................................................
