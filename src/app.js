@@ -393,9 +393,8 @@
 //   console.log("server is successfully listening on port number 7777");
 // });
 
-
-// // Result - On hitting the http://localhost:7777/user , it will send back the Response 5 , 
-// // so Express allows as many request handlers you want to make but it should have an end with res.end() 
+// // Result - On hitting the http://localhost:7777/user , it will send back the Response 5 ,
+// // so Express allows as many request handlers you want to make but it should have an end with res.end()
 // // to serve final response to a client, otherwise it throws an error.
 
 //.............................................................................................................................
@@ -436,7 +435,6 @@
 //   console.log("server is successfully listening on port number 3000");
 // });
 
-
 // Result - Response 5 will be sent back to client.
 
 //............................................................................................................
@@ -446,7 +444,7 @@
 // const express = require("express");
 // const app = express();
 
-// app.use(
+// app.get(
 //   "/user",
 //   (req, res, next) => {
 //     console.log("handling the route user1");
@@ -481,3 +479,228 @@
 
 //........................................................................................................................
 
+// Separate - Separate Route Handlers ---
+
+// const express = require('express');
+// const app = express();
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 1');
+//     next();
+// });
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 2');
+//     res.send('Response User 2 !');
+// });
+
+// app.listen(3001, () => {
+//     console.log('successfully listened in port no 3001');
+// });
+
+// // Result - Response User 2 !, so we can write multiple route handlers either together with array or without array ,
+// // or separate -separate route handlers , they all execute in a same manner.
+
+//...........................................................................................................
+
+// Eg -
+
+// const express = require('express');
+// const app = express();
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 1');
+//     res.send('Response User 1');
+// });
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 2');
+//     next();
+
+// });
+
+// app.listen(3001, () => {
+//     console.log('successfully listened in port no 3001');
+// });
+
+// // Result - Response User 1 sent to a client.
+
+//.............................................................................................................................
+
+// // Eg --
+
+// const express = require('express');
+// const app = express();
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 1');
+//     next();
+// });
+
+// app.use('/user', (req, res, next) => {
+//     console.log('Handling Route User 2');
+//     next();
+// });
+
+// app.listen(3001, () => {
+//     console.log('successfully listened in port no 3001');
+// });
+
+// // Result - Cannot GET /user
+
+//.....................................................................................................
+
+// Eg of MIDDLEWARES AND REQUEST HANDLERS or RESPONSE HANDLERS ---
+
+// const express = require("express");
+// const app = express();
+
+// app.use("/user", (req, res, next) => {
+//   next();
+// });
+
+// app.get(
+//   "/user",
+//   (req, res, next) => { // Middleware - if any route handler comes in between before going to response handler , known as Middlewares.
+//     console.log("Handling /user route");
+//     next();
+//   },
+//   (req, res, next) => { // Middleware
+//     console.log("1st Route Handler...");
+//     next();
+//   },
+//   (req, res, next) => { // Response Handler - who send back the response to the client known as Response handler.
+//     console.log("2nd Route Handler...");
+//     res.send('Response 2 !!!');
+//   },
+// );
+
+// app.listen(3000, () => {
+//   console.log("started listening on Port Number 3000");
+// });
+
+// // Result - Response 1 !!! sent back to the client.
+
+// // Steps of Execution - As soon as Express recieves the Request for /user , it will go to first request handler line no 559 with next(),
+// // it will go to get request for same path /user, and one by one will pass through every MiDDLEWARE and finally comes at response handler,
+// // line number 574 and sends back the response to the client back.
+
+// NOTE : Express main job is to handle the request and send back the respons to the client as soon as possible.
+
+//...........................................................................................................................
+
+// Why do we need Middleware --- Real eg. (Bad code , as writing repetitive code of auth)
+
+// const express = require("express");
+// const app = express();
+
+// app.get("/admin/getAllData", (req, res) => {
+//   const token = "abdfafac"; // suppose the token code
+//   const isAdminAuthorized = token === "abc"; // check auth logic
+
+//   if (isAdminAuthorized) {
+//     res.send("All data sent");
+//   } else {
+//     res.status(401).send("Unauthorized User!!"); // 401 : unauthorized error code
+//   }
+// });
+
+// app.get("/admin/deleteUser", (req, res) => {
+//   const token = "abc";
+//   const isAdminAuthorized = token === "abc";
+
+//   if (isAdminAuthorized) {
+//     res.send("Deleted a user");
+//   } else {
+//     res.status(401).send("Unauthorized User!!"); // 401 : unauthorized error code
+//   }
+// });
+
+// app.listen(3000, () => {
+//   console.log("Server listened on Port Number 3000");
+// });
+
+// // Result -  http://localhost:3000/admin/deleteUser : Deleted a user
+// //             http://localhost:3000/admin/getAllData : Unauthorized User!!
+
+//.................................................................................................................
+
+// // Actual Middleware Usage in More Optmized way --- Auth 
+
+// const express = require("express");
+// const app = express();
+
+// // this below route will be matched for all request - GET, POST, DELETE , PUT , PATCH
+
+// app.use("/admin", (req, res, next) => { // this is my middleware which is responsible for checking the admin authorization.
+
+//     console.log('checking the admin authorized or not...');
+
+//     const token = "abc"; // suppose the token code
+//   const isAdminAuthorized = token === "abc"; // check auth logic
+
+//   if (!isAdminAuthorized) {
+//     res.status(401).send("Unauthorized User!!");
+//   } else {
+//     next();
+//   }
+// });
+
+// app.get('/user', (req, res) => { // this response handler will not call the above midleware, its just specific to admin related auth only.
+//     res.send("sent user data...");
+// })
+
+// app.get("/admin/getAllData", (req, res) => {
+//   res.send("All data sent");
+// });
+
+// app.get("/admin/deleteUser", (req, res) => {
+//   res.send("Deleted a user");
+// });
+
+// app.listen(3000, () => {
+//   console.log("Server listened on Port Number 3000");
+// });
+
+// // Output - All data sent will be sent back to the client.
+
+//............................................................................................
+
+// Enterprise Level optmised and clean Code for above --- ( by creating separate file and folder )
+
+// const express = require("express");
+// const app = express();
+
+// const { adminAuth, userAuth } = require('./middlewares/auth');
+
+// app.use("/admin", adminAuth);
+// // app.use("/user", userAuth); // no need to write separate app.use() for single /user route handler.
+
+// // Bz we have single route handler for /user, so auth middleware for user 
+// // i.e userAuth can be called directly by passing as a 2nd argument below.
+
+// app.get("/user/data", userAuth, (req, res) => {
+//   res.send("sent user data...");
+// });
+
+// app.get("/admin/getAllData", (req, res) => {
+//   res.send("All data sent");
+// });
+
+// app.get("/admin/deleteUser", (req, res) => {
+//   res.send("Deleted a user");
+// });
+
+// app.listen(3000, () => {
+//   console.log("Server listened on Port Number 3000");
+// });
+
+
+
+// // Output - 
+
+// // If we make this request,  http://localhost:3000/user : Unauthorized User!! , sent back to client
+// //                          http://localhost:3000/admin/getAllData : All data sent , sent back to client
+// //                          http://localhost:3000/admin/deleteUser : Deleted a user , sent back to client
+
+//...............................................................................................
