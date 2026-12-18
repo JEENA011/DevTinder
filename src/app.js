@@ -625,7 +625,7 @@
 
 //.................................................................................................................
 
-// // Actual Middleware Usage in More Optmized way --- Auth 
+// // Actual Middleware Usage in More Optmized way --- Auth
 
 // const express = require("express");
 // const app = express();
@@ -676,7 +676,7 @@
 // app.use("/admin", adminAuth);
 // // app.use("/user", userAuth); // no need to write separate app.use() for single /user route handler.
 
-// // Bz we have single route handler for /user, so auth middleware for user 
+// // Bz we have single route handler for /user, so auth middleware for user
 // // i.e userAuth can be called directly by passing as a 2nd argument below.
 
 // app.get("/user/data", userAuth, (req, res) => {
@@ -695,12 +695,87 @@
 //   console.log("Server listened on Port Number 3000");
 // });
 
-
-
-// // Output - 
+// // Output -
 
 // // If we make this request,  http://localhost:3000/user : Unauthorized User!! , sent back to client
 // //                          http://localhost:3000/admin/getAllData : All data sent , sent back to client
 // //                          http://localhost:3000/admin/deleteUser : Deleted a user , sent back to client
 
 //...............................................................................................
+
+// Error Handling ---
+
+// const express = require('express');
+// const app = express();
+
+// app.use('/postUserData', (req, res) => {
+//     throw new Error('user data error...'); // throws whole error with html code should be handle gracefully, not a proper way.
+//     res.send('user data saved successfully');
+// })
+
+// app.listen(3000, () => {
+//     console.log('server currently listening on port number 3000');
+// });
+
+// // Output - on hitting http://localhost:3000/postUserData - it will throw a random error with message - user data error...
+
+
+//..........................................................................................................
+
+// const express = require('express');
+// const app = express();
+
+// app.post('/postUserData', (req, res) => {
+//     throw new Error('user data error...');
+// })
+
+// app.use('/', (err, req, res, next) => {  // Keep error wild card  '/' route handler at last.
+//     if(err){
+//         res.status(500).send('Something went wrong!!!'); // 500 is the error code , which we are handling gracefully.
+//     }
+// })
+
+// app.listen(3000, () => {
+//     console.log('server currently listening on port number 3000');
+// });
+
+// // Result - on hitting http://localhost:3000/postUserData :  Something went wrong!!!, will be sent back to the client.
+
+//...................................................................................................................
+
+// const express = require("express");
+// const app = express();
+
+// app.post("/postUserData", (req, res) => {
+//   try {
+//     throw new Error("user data error...");
+//     res.send("user data saved successfully...");
+//   } catch (err) {
+//     res.status(500).send("Contact support team to resolve error...");
+//   }
+// });
+
+// app.use('/', (err, req, res, next) => {
+//     if(err){
+//         res.status(500).send('Something went wrong!!!'); // 500 is the error code , which we are handling gracefully.
+//     }
+// })
+
+// app.listen(3000, () => {
+//   console.log("server currently listening on port number 3000");
+// });
+
+// // Result -
+
+// // On hitting http://localhost:3000/postUserData - Contact support team to resolve error...
+
+//.............................................................................................................
+
+// NOTE for ERROR HANDLING : Whenever writing wild card '/' route for error handling always keep it at last, after 
+// all route handler, so that it tracks and handles the error gracefully.
+
+// Try to use always try-catch for error handling for best practice but keep wild card error handling 
+// route handler at last for execptional errors to handle.
+
+//.............................................................................................................
+
