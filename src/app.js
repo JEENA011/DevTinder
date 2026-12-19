@@ -775,7 +775,53 @@
 // all route handler, so that it tracks and handles the error gracefully.
 
 // Try to use always try-catch for error handling for best practice but keep wild card error handling 
-// route handler at last for execptional errors to handle.
+// route handler at last for exceptional errors to handle.
 
 //.............................................................................................................
 
+
+// Learning of Database, Schema and Models ---
+
+
+const express = require("express");
+const { connectDB } = require("./config/database");
+const User = require("./models/user");
+
+const app = express();
+
+app.post("/signup", async (req, res) => {
+  // Dummy user data
+  const userData = {
+    firstName: "Manish",
+    lastName: "Jeena",
+    emailId: "manishjeena52@gmail.com",
+    password: "234@441",
+  };
+
+  // Created a new Instance of the User Model
+  const user = new User(userData);
+  console.log(user, "userdata");
+
+  try {
+    // Saving user data to the Database.
+    await user.save();
+
+    // Sending back response to the client after saved in DB.
+    res.send("User added successfully.");
+  } catch (err) {
+    res.status(400).send("User not saved : " + err.message); // 400 error code :  Bad Request 
+  }
+});
+
+// Once Database is connected successfully , then only we will listen to PORT.
+connectDB()
+  .then(() => {
+    console.log("Successfully connected to the Database...");
+
+    app.listen(3212, () => {
+      console.log("Server Listening on Port Number 3212");
+    });
+  })
+  .catch((err) => {
+    console.log("DB connection Failed!!!");
+  });
