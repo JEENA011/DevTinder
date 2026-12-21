@@ -719,7 +719,6 @@
 
 // // Output - on hitting http://localhost:3000/postUserData - it will throw a random error with message - user data error...
 
-
 //..........................................................................................................
 
 // const express = require('express');
@@ -771,17 +770,15 @@
 
 //.............................................................................................................
 
-// NOTE for ERROR HANDLING : Whenever writing wild card '/' route for error handling always keep it at last, after 
+// NOTE for ERROR HANDLING : Whenever writing wild card '/' route for error handling always keep it at last, after
 // all route handler, so that it tracks and handles the error gracefully.
 
-// Try to use always try-catch for error handling for best practice but keep wild card error handling 
+// Try to use always try-catch for error handling for best practice but keep wild card error handling
 // route handler at last for exceptional errors to handle.
 
 //.............................................................................................................
 
-
 // Learning of Database, Schema and Models ---
-
 
 // const express = require("express");
 // const { connectDB } = require("./config/database");
@@ -809,7 +806,7 @@
 //     // Sending back response to the client after saved in DB.
 //     res.send("User added successfully.");
 //   } catch (err) {
-//     res.status(400).send("User not saved : " + err.message); // 400 error code :  Bad Request 
+//     res.status(400).send("User not saved : " + err.message); // 400 error code :  Bad Request
 //   }
 // });
 
@@ -825,7 +822,6 @@
 //   .catch((err) => {
 //     console.log("DB connection Failed!!!");
 //   });
-
 
 //.........................................................................................
 
@@ -844,7 +840,7 @@
 //   console.log(req.body); // req.body recieves the body sent from Postman / Client.
 
 //   // Created a new Instance of the User Model
-//   const user = new User(req.body); 
+//   const user = new User(req.body);
 
 //   try {
 //     // Saving user data to the Database.
@@ -853,7 +849,7 @@
 //     // Sending back response to the client after saved in DB.
 //     res.send("User added successfully.");
 //   } catch (err) {
-//     res.status(400).send("User not saved : " + err.message); // 400 error code :  Bad Request 
+//     res.status(400).send("User not saved : " + err.message); // 400 error code :  Bad Request
 //   }
 // });
 
@@ -870,5 +866,235 @@
 //     console.log("DB connection Failed!!!");
 //   });
 
-  //........................................................................................................................
+//........................................................................................................................
 
+// Demo of GET apis / user and / feed to fetch from DB and sending back to the client.
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json()); // this express middleware i.e json() helps to convert the JSON Object to JS Object and set it inside req.body directly.s
+
+// app.get("/user", async (req, res) => {
+//   const userEmail = req.body.emailId; // getting user email passed from body of POSTMAN / client.
+//   console.log(userEmail, "userEmail");
+
+//   try {
+//     const users = await User.find({ emailId: userEmail }); // find() will find all the User Model type of data in DB and return all the users matching with the passed email id in an array form.
+//     if (users.length === 0) {
+//       res.status(404).send("User not found.");
+//     } else {
+//       res.send(users); // Return all the matching users to client / Postman if email id matched otherwise [] sent back.
+//     }
+//   } catch (err) {
+//     res.status(500).send("Something went wrong!!");
+//   }
+// });
+
+// app.get("/feed", async (req, res) => {
+//   try {
+//     const users = await User.find({}); // returns all the users data available in DB of type User Model
+//     res.send(users);  // Sending all the users back to the client .
+//   } catch (err) {
+//     res.status(500).send("Something went wrong !!");
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+//....................................................................................................................................
+
+// Demo of findOne() ----------------
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json()); // this express middleware i.e json() helps to convert the JSON Object to JS Object and set it inside req.body directly.s
+
+// app.get("/user", async (req, res) => {
+//   const userEmail = req.body.emailId;
+//   try {
+//     const user = await User.findOne({ emailId: userEmail }); // findOne() returns the oldest single document whichever matches and returns in an object form.
+//     console.log(user, 'userlength')
+//     if (!user) { // if user data not available after matching.
+//       res.status(404).send("User not found.");
+//     } else {
+//       res.send(user);
+//     }
+//   } catch (err) {
+//     res.status(500).send("Something went wrong!!!");
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+//............................................................................................................................
+
+// Demo of DELETE user API - To delete a user from DB. ( Model.findByIdAndDelete() )
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json()); // this express middleware i.e json() helps to convert the JSON Object to JS Object and set it inside req.body directly.s
+
+// app.delete("/user", async (req, res) => {
+//   const userId = req.body.userId;
+//   try {
+//     // const deletedUser = await User.findByIdAndDelete({ _id: userId });
+//     const deletedUser = await User.findByIdAndDelete(userId); // findByIdAndDelete() deletes the matched id document and returns the same object if matched and deleted , if not returns null
+//     console.log(deletedUser, "deletedUser");
+
+//     if (deletedUser) {
+//       res.send("User deleted successfully");
+//     } else {
+//       res.status(404).send("User not found!!");
+//     }
+//   } catch (err) {
+//     res.status(500).send("Internal server error!!!");
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+//.......................................................................................................................
+
+// Update a user data in DB --------------  Model.findByIdAndUpdate(id, update, options)
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json()); // this express middleware i.e json() helps to convert the JSON Object to JS Object and set it inside req.body directly.s
+
+// app.patch("/user", async (req, res) => {
+//   const userId = req.body.userId;
+//   const dataToUpdate = req.body;
+
+//   try {
+//     // const updatedUser = await User.findByIdAndUpdate({_id : userId}, dataToUpdate, {   // findByIdAndUpdate() takes 3 parameters i.e user/document id , updated Data and 3rd one optional.
+//     //   returnDocument: "after",  // if returnDocument is 'after' , returns latest updated data or if its 'before' , returns previous data.
+//     // });  [ OR  ]
+
+//     const updatedUser = await User.findByIdAndUpdate(userId, dataToUpdate, {
+//       // findByIdAndUpdate() takes 3 parameters i.e user/document id , updated Data and 3rd one optional.
+//       returnDocument: "after", // if returnDocument is 'after' , returns latest updated data or if its 'before' , returns previous data.
+//     });
+//     console.log(updatedUser, "updatedUser");
+
+//     if (!updatedUser) {
+//       res.status(404).send("User not found.");
+//     } else {
+//       res.send("User updated succesfully");
+//     }
+//   } catch (err) {
+//     res.status(500).send("Internal server error!!!");
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+//...............................................................................................................................
+
+// Update Document with Model.findOneAndUpdate() ---
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json()); 
+
+// app.patch("/user", async (req, res) => {
+//   const emailId = req.body.emailId;
+//   const dataToUpdate = req.body;
+
+//   try {
+//     const updatedUser = await User.findOneAndUpdate(
+//       { emailId: emailId },
+//       dataToUpdate,
+//       {
+//         // findOneAndUpdate() also takes 3 parameters i.e any Field id you can choose like emailID apart from normal mongoDB ID, updated Data and 3rd one optional.
+//         returnDocument: "after", 
+//       },
+//     );
+
+//     if (!updatedUser) {
+//       res.status(404).send("User not found.");
+//     } else {
+//       res.send("User updated succesfully");
+//     }
+//   } catch (err) {
+//     res.status(500).send("Internal server error!!!");
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+  //............................................................................................................................
