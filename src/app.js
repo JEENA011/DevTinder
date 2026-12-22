@@ -1022,6 +1022,8 @@
 //     const updatedUser = await User.findByIdAndUpdate(userId, dataToUpdate, {
 //       // findByIdAndUpdate() takes 3 parameters i.e user/document id , updated Data and 3rd one optional.
 //       returnDocument: "after", // if returnDocument is 'after' , returns latest updated data or if its 'before' , returns previous data.
+//       runValidators: true, // runValidators used to switch on validate checks to run before updating in DB for the particular field
+//                             // sent from client , BY Default runValidators is false.
 //     });
 //     console.log(updatedUser, "updatedUser");
 
@@ -1031,7 +1033,7 @@
 //       res.send("User updated succesfully");
 //     }
 //   } catch (err) {
-//     res.status(500).send("Internal server error!!!");
+//     res.status(500).send("Update Failed " + err.message);
 //   }
 // });
 
@@ -1058,7 +1060,7 @@
 
 // const app = express();
 
-// app.use(express.json()); 
+// app.use(express.json());
 
 // app.patch("/user", async (req, res) => {
 //   const emailId = req.body.emailId;
@@ -1070,7 +1072,7 @@
 //       dataToUpdate,
 //       {
 //         // findOneAndUpdate() also takes 3 parameters i.e any Field id you can choose like emailID apart from normal mongoDB ID, updated Data and 3rd one optional.
-//         returnDocument: "after", 
+//         returnDocument: "after",
 //       },
 //     );
 
@@ -1080,7 +1082,7 @@
 //       res.send("User updated succesfully");
 //     }
 //   } catch (err) {
-//     res.status(500).send("Internal server error!!!");
+//     res.status(500).send("Update Failed " + err.message);
 //   }
 // });
 
@@ -1097,4 +1099,61 @@
 //     console.log("DB connection Failed!!!");
 //   });
 
-  //............................................................................................................................
+//............................................................................................................................
+
+// Demo of Validation of Fields in DB Schemas ---
+
+const express = require("express");
+const { connectDB } = require("./config/database");
+const User = require("./models/user");
+
+const app = express();
+
+app.use(express.json());
+
+app.post("/signup", async (req, res) => {
+  const user = new User(req.body);
+
+  try {
+    await user.save();
+
+    res.send("User added successfully.");
+  } catch (err) {
+    res.status(400).send("User not saved : " + err.message);
+  }
+});
+
+app.patch("/user", async (req, res) => {
+  const userId = req.body.userId;
+  const dataToUpdate = req.body;
+
+  try {
+    const updatedUser = await User.findByIdAndUpdate(userId, dataToUpdate, {
+      returnDocument: "after", // if returnDocument is 'after' , returns latest updated data or if its 'before' , returns previous data.
+      runValidators: true, // runValidators used to switch on validate checks to run before updating in DB for the particular field
+      // sent from client , BY Default runValidators is false.
+    });
+    console.log(updatedUser, "updatedUser");
+
+    if (!updatedUser) {
+      res.status(404).send("User not found.");
+    } else {
+      res.send("User updated succesfully");
+    }
+  } catch (err) {
+    res.status(500).send("Update Failed " + err.message);
+  }
+});
+
+// Once Database is connected successfully , then only we will listen to PORT.
+connectDB()
+  .then(() => {
+    console.log("Successfully connected to the Database...");
+
+    app.listen(3212, () => {
+      console.log("Server Listening on Port Number 3212");
+    });
+  })
+  .catch((err) => {
+    console.log("DB connection Failed!!!");
+  });
