@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
-    // Schema of a User and Its Validations.
+    // Schema of a User and Its Validations as per its Type.
     firstName: {
       type: String,
       required: true, // Made firstName as a required field.
@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
         // validate() used for defining custom checks , value is passed from Client.
         // By default validate() works with a insertion of a new document but doesnt work with PATCH / UPDATE Doc.
         if (!["male", "female", "others"].includes(value)) {
-          throw new Error("Please add valid gender!!");
+          throw new Error("Please add valid gender!!"); // if error throws data doesnt save othewise saves in DB.
         }
       },
     },
