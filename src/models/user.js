@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const validator = require("validator");
 
 const userSchema = new mongoose.Schema(
   {
@@ -20,6 +21,13 @@ const userSchema = new mongoose.Schema(
       unique: true, // Made emailId field as a unique field, it will help to restrict the client / user from signing up with the same email id.
       lowercase: true, // to save email id field in lowerCase in DB.
       trim: true, // trims / removes the white spaces after and before the text.
+      validate(value) {
+        // used validator open source library (isEmail) to check the valid emailid
+
+        if (!validator.isEmail(value)) {
+          throw new Error("Invalid email Id");
+        }
+      },
     },
 
     age: {
@@ -41,12 +49,26 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true, // Made password as a required field.
+      validate(value) {
+        // validator - isStrongPassword() used to check the strong or not
+
+        if (!validator.isStrongPassword(value)) {
+          throw new Error("Please enter a strong password");
+        }
+      },
     },
 
     photoUrl: {
       type: String,
       default:
         "https://cdn.pixabay.com/photo/2012/04/26/19/43/profile-42914_1280.png",
+      validate(value) {
+        // validator - isURL() used to check the valid photo url.
+
+        if (!validator.isURL(value)) {
+          throw new Error("Invalid photo URL");
+        }
+      },
     },
 
     skills: {
