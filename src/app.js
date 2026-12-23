@@ -1158,6 +1158,85 @@
 //     console.log("DB connection Failed!!!");
 //   });
 
-
 //........................................................................................................
 
+// API level Validation and API body (each Field) Level Validation ---------------
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+
+// const app = express();
+
+// app.use(express.json());
+
+// app.post("/signup", async (req, res) => {
+//   const user = new User(req.body);
+
+//   const allowedFields = ["firstName", "lastName", "emailId", "password"]; // required fixed fields for signup api
+
+//   try {
+//     const isAllFieldsAllowed = Object.keys(req.body).every((field) =>
+//       allowedFields.includes(field),
+//     );
+
+//     if (!isAllFieldsAllowed) {
+//       throw new Error("Cant sign up the user");
+//     }
+//     await user.save();
+
+//     res.send("User added successfully.");
+//   } catch (err) {
+//     res.status(400).send("User not saved : " + err.message);
+//   }
+// });
+
+// app.patch("/user/:userId", async (req, res) => {
+//   // /user/:userId - expecting the userId as a params
+//   const userId = req.params.userId; // can get userId with req.params.userId.
+//   const dataToUpdate = req.body;
+
+//   const allowedUpdateFields = ["age", "gender", "photoUrl", "skills", "about"]; // fixed the fields for PATCH api to allow only these fields to update for the user document.
+
+//   try {
+//     // checking if All Body fields sent from client  / Postman matches the allowedUpdateFields.
+//     const checkAllowedUpdateFields = Object.keys(dataToUpdate).every((field) =>
+//       allowedUpdateFields.includes(field),
+//     );
+
+//     if (!checkAllowedUpdateFields) {
+//       // if not allowed
+//       throw new Error("Update not allowed.");
+//     }
+
+//     const updatedUser = await User.findByIdAndUpdate(userId, dataToUpdate, {
+//       returnDocument: "after", // if returnDocument is 'after' , returns latest updated data or if its 'before' , returns previous data.
+//       runValidators: true, // runValidators used to switch on validate for findByIdAndUpdate() and checks to run before updating in DB for the particular field
+//       // sent from client , BY Default runValidators is false.
+//     });
+//     console.log(updatedUser, "updatedUser");
+
+//     if (!updatedUser) {
+//       res.status(404).send("User not found.");
+//     } else {
+//       res.send("User updated succesfully");
+//     }
+//   } catch (err) {
+//     res.status(400).send("Update Failed : " + err.message);
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+  //........................................................................................................
