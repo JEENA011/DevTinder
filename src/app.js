@@ -1241,7 +1241,6 @@
 
 //........................................................................................................
 
-
 // Schema Level (Validator npm ) Library validations -----------------
 
 // JUST DEMO to RUN ------------
@@ -1324,3 +1323,58 @@
 //   });
 
 //....................................................................................................
+
+// Validation of Data and Encypting password with brcypt npm library -----------
+
+// const express = require("express");
+// const { connectDB } = require("./config/database");
+// const User = require("./models/user");
+// const { validateSignupData } = require("./utils/validation");
+// const bcrypt = require("bcrypt");
+
+// const app = express();
+
+// app.use(express.json()); // this express middleware i.e json() helps to convert the JSON Object to JS Object and set it inside req.body directly.s
+
+// app.post("/signup", async (req, res) => {
+//   try {
+//     const { firstName, lastName, emailId, password } = req.body;
+
+//     // 1. Validation of data.
+//     validateSignupData(req); // checking the request body if all data safe and correct.
+
+//     // 2. Encrypt the user password before saving in DB for better security.
+//     const hashedPassword = await bcrypt.hash(password, 10); // once password is encrypted cant decrypt it.
+
+//     console.log(hashedPassword, "hashedPassword");
+
+//     const user = new User({
+//       firstName,
+//       lastName,
+//       emailId,
+//       password: hashedPassword, // saving password in hash form in DB.
+//     });
+
+//     await user.save();
+
+//     res.send("User added successfully.");
+//   } catch (err) {
+//     res.status(400).send("Error : " + err.message); // 400 error code :  Bad Request
+//   }
+// });
+
+// // Once Database is connected successfully , then only we will listen to PORT.
+// connectDB()
+//   .then(() => {
+//     console.log("Successfully connected to the Database...");
+
+//     app.listen(3212, () => {
+//       console.log("Server Listening on Port Number 3212");
+//     });
+//   })
+//   .catch((err) => {
+//     console.log("DB connection Failed!!!");
+//   });
+
+//............................................................................................................................
+
